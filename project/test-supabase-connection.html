@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Test Supabase Connection</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <h1>Testing Supabase Connection</h1>
+  <div id="result"></div>
+
+  <script>
+    const supabaseUrl = 'https://kmwsauzwbzlwlbcvmidy.supabase.co';
+    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imttd3NhdXp3Ynpsd2xiY3ZtaWR5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjIxMDQ0MTUsImV4cCI6MjA3NzY4MDQxNX0.HnvYWsNNOGvMioswyOMAHyyLzNnanhkuP7RVCZDX8tk';
+
+    const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+    async function testConnection() {
+      const resultDiv = document.getElementById('result');
+      resultDiv.innerHTML = '<p>Loading...</p>';
+
+      try {
+        const { data, error } = await supabase
+          .from('stl_files')
+          .select('id, model_number, description, created_at')
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          resultDiv.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+          console.error('Supabase error:', error);
+        } else {
+          resultDiv.innerHTML = `
+            <p style="color: green;">✓ Connection successful!</p>
+            <p><strong>Found ${data.length} models:</strong></p>
+            <pre>${JSON.stringify(data, null, 2)}</pre>
+          `;
+          console.log('Data:', data);
+        }
+      } catch (err) {
+        resultDiv.innerHTML = `<p style="color: red;">Exception: ${err.message}</p>`;
+        console.error('Exception:', err);
+      }
+    }
+
+    testConnection();
+  </script>
+</body>
+</html>

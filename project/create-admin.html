@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Admin User</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 600px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #333;
+      margin-bottom: 20px;
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      width: 100%;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    button:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 6px;
+      display: none;
+    }
+    .success {
+      background: #d1fae5;
+      border: 1px solid #10b981;
+      color: #065f46;
+    }
+    .error {
+      background: #fee2e2;
+      border: 1px solid #ef4444;
+      color: #991b1b;
+    }
+    .info {
+      background: #e0f2fe;
+      border: 1px solid #0284c7;
+      color: #075985;
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Create Admin User</h1>
+
+    <div class="info">
+      <strong>Admin Credentials:</strong><br>
+      Email: admin@bycaliskan.com<br>
+      Password: Besiktas<br>
+      Role: Administrator
+    </div>
+
+    <button id="createBtn" onclick="createAdmin()">Create Admin User</button>
+
+    <div id="result" class="result"></div>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const SUPABASE_URL = import.meta.env?.VITE_SUPABASE_URL || 'YOUR_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = import.meta.env?.VITE_SUPABASE_ANON_KEY || 'YOUR_SUPABASE_ANON_KEY';
+
+    window.createAdmin = async function() {
+      const btn = document.getElementById('createBtn');
+      const result = document.getElementById('result');
+
+      btn.disabled = true;
+      btn.textContent = 'Creating...';
+      result.style.display = 'none';
+
+      try {
+        const response = await fetch(`${SUPABASE_URL}/functions/v1/create-admin-user`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+          },
+          body: JSON.stringify({
+            email: 'admin@bycaliskan.com',
+            password: 'Besiktas',
+            full_name: 'System Administrator',
+            role: 'admin'
+          })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          result.className = 'result success';
+          result.textContent = '✓ Admin user created successfully! You can now log in.';
+        } else {
+          result.className = 'result error';
+          result.textContent = '✗ Error: ' + (data.error || 'Failed to create user');
+        }
+      } catch (error) {
+        result.className = 'result error';
+        result.textContent = '✗ Error: ' + error.message;
+      } finally {
+        result.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Create Admin User';
+      }
+    }
+  </script>
+</body>
+</html>
